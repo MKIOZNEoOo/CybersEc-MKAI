@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CybersEc MKAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/xterm@5.5.0/css/xterm.css"
+  />
+  <link rel="stylesheet" href="assets.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark">DI</div>
+          <div>
+            <div class="brand-title">CybersEc MKAI</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="toggleSidebar" type="button" aria-label="Hide sidebar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="section-title">Chats</div>
+      <button class="btn primary" id="newChatBtn" type="button">New Chat</button>
+      <button class="btn ghost danger" id="clearChatsBtn" type="button">Clear History</button>
+      <div class="chat-list" id="chatList" aria-label="Saved chats"></div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-footer">
+        <div class="panel">
+          <div class="panel-title">Select Model</div>
+          <select id="modelSelect" aria-label="Select model"></select>
+          <div class="status-row">
+            <span class="status-dot" id="ollamaDot" aria-hidden="true"></span>
+            <span class="status-text" id="ollamaStatus">Ollama: checking...</span>
+            <button class="btn ghost" id="checkStatus" type="button">Check</button>
+            <button class="btn ghost" id="refreshModels" type="button">Sync</button>
+          </div>
+        </div>
+        <button class="btn ghost" id="terminalSideBtn" type="button">Terminal</button>
+        <button class="btn ghost" id="folderBtn" type="button">Folder</button>
+        <button class="btn ghost danger" id="exitBtn" type="button">Exit</button>
+      </div>
+    </aside>
+
+    <main class="chat">
+      <button class="icon-btn floating" id="openSidebar" type="button" aria-label="Open sidebar">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </button>
+      <div class="chat-header">
+        <div class="chat-title" id="chatTitle">New Chat</div>
+      </div>
+      <div class="watermark" aria-hidden="true">CYBERSEC MKAI</div>
+
+      <section class="chat-window" id="chatWindow" aria-live="polite"></section>
+
+      <form class="composer" id="composer">
+        <div class="composer-shell">
+          <button class="composer-action attach" id="attachBtn" type="button" aria-label="Attach file">+</button>
+          <button class="composer-action terminal" id="terminalBtn" type="button" aria-label="Terminal">>_</button>
+          <input
+            id="fileInput"
+            class="file-input"
+            type="file"
+            multiple
+            accept="image/*,.js,.mjs,.cjs,.ts,.tsx,.jsx,.json,.txt,.md,.pdf"
+          />
+          <textarea
+            id="userInput"
+            rows="1"
+            placeholder="Ask CybersEc MKAI anything..."
+          ></textarea>
+          <button class="btn primary" type="submit" id="sendBtn">Send</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <button class="icon-btn settings-fab" id="settingsBtn" type="button" aria-label="Settings">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z" />
+      <path d="M19.4 15a7.9 7.9 0 0 0 .1-2l2-1.6-2-3.4-2.4.8a8.4 8.4 0 0 0-1.7-1l-.3-2.5H9l-.3 2.5a8.4 8.4 0 0 0-1.7 1l-2.4-.8-2 3.4 2 1.6a7.9 7.9 0 0 0 0 2l-2 1.6 2 3.4 2.4-.8c.5.4 1.1.8 1.7 1l.3 2.5h6.1l.3-2.5c.6-.2 1.2-.6 1.7-1l2.4.8 2-3.4-2-1.6z" />
+    </svg>
+  </button>
+
+  <div class="terminal-modal" id="terminalModal" aria-hidden="true" role="dialog" aria-label="Terminal">
+    <div class="terminal-backdrop" id="terminalBackdrop" aria-hidden="true"></div>
+    <div class="terminal-window" role="document">
+      <div class="terminal-header">
+        <div class="terminal-title">Local Terminal</div>
+        <button class="icon-btn terminal-close" id="terminalClose" type="button" aria-label="Close terminal">
+          <span class="terminal-close-icon">X</span>
+        </button>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-output" id="terminalOutput" aria-live="polite"></div>
+        <div class="terminal-input-row">
+          <span class="terminal-input-prompt">$</span>
+          <input
+            class="terminal-input"
+            id="terminalInput"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Type a command and hit Enter"
+          />
+        </div>
+      </div>
+      <div class="terminal-footer">
+        <div class="processing-animation" id="terminalProcessing" style="display: none;">Running</div>
+        <button class="terminal-action" id="terminalRerun" type="button">Rerun</button>
+        <button class="terminal-action" id="terminalCopy" type="button">Copy</button>
+        <button class="terminal-action" id="terminalSave" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-modal" id="settingsModal" aria-hidden="true" role="dialog" aria-label="Settings">
+    <div class="settings-backdrop" id="settingsBackdrop" aria-hidden="true"></div>
+    <div class="settings-window" role="document">
+      <div class="settings-header">
+        <div class="settings-title">Settings</div>
+        <button class="icon-btn settings-close" id="settingsClose" type="button" aria-label="Close settings">
+          <span class="settings-close-icon">X</span>
+        </button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-nav">
+          <button class="settings-nav-btn active" type="button">Account</button>
+        </div>
+        <div class="settings-panel">
+          <div class="settings-section-title">Account</div>
+          <div class="settings-field">
+            <label class="settings-label" for="modelApi">OpenAI API Key</label>
+            <div class="settings-input-row">
+              <input
+                class="settings-input"
+                id="modelApi"
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="sk-..."
+              />
+            </div>
+            <div class="settings-status" id="modelStatus">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="status-text">Not saved</span>
+            </div>
+          </div>
+          <div class="settings-guide">
+            <div class="settings-guide-title">Step-by-step guide</div>
+            <ol class="settings-guide-list">
+              <li>OpenAI API Key: paste your key (starts with sk-, including sk-proj-).</li>
+              <li>Click Save to store the key on the server.</li>
+              <li>The models will appear in the model selector.</li>
+            </ol>
+            <div class="settings-guide-note">Tip: if models do not show up, check the key and your internet connection.</div>
+            <div class="settings-guide-note">Optional: set <code>OPENAI_API_KEY</code> in the server environment and restart to use it without saving in the UI.</div>
+            <div class="settings-guide-note">Your OpenAI key is saved on the server and is not shown in the browser.</div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-footer">
+        <button class="settings-action" id="settingsSave" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.5.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
